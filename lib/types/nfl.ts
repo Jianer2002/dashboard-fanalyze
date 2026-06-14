@@ -204,3 +204,43 @@ export interface GameState {
   /** Static mock "last updated" timestamp that looks recent. */
   lastUpdated: string;
 }
+
+/* -------------------------------------------------------------------------- */
+/* AI Agent integration contract (Week 8 merge boundary)                      */
+/*                                                                            */
+/* The dashboard does NOT build any AI logic. It only reserves a panel and    */
+/* defines the props it will hand the AI Agent intern's component, plus the   */
+/* response shape that component is expected to return. See                   */
+/* docs/AI_AGENT_INTEGRATION.md for the full merge guide.                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A self-contained snapshot of everything the AI Agent needs to reason about
+ * the selected game. The dashboard owns this object; the agent only reads it.
+ */
+export interface GameContext {
+  game: GameState;
+  winProbability: WinProbability;
+  momentum: Momentum;
+  /** Top performers, already ranked by impact score (highest first). */
+  topPlayers: PlayerStat[];
+  /** Most-recent plays first; empty for upcoming games. */
+  recentPlays: Play[];
+}
+
+/** Props the dashboard passes down to the future <AIAgentPanel />. */
+export type AIAgentIntegrationProps = {
+  selectedGameId: string;
+  gameContext: GameContext;
+  gameStatus: GameStatus;
+};
+
+/** The shape the AI Agent component is expected to render from. */
+export type AIAgentResponse = {
+  answer: string;
+  responseType: string;
+  confidence?: 'low' | 'medium' | 'high';
+  supportingSignals?: string[];
+  disclaimerRequired?: boolean;
+  disclaimer?: string | null;
+};

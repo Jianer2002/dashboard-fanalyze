@@ -1,12 +1,14 @@
 /** Top-level dashboard view tabs (header). */
-export type DashboardTab = 'live' | 'predictions' | 'creator' | 'admin';
+export type DashboardTab = 'live' | 'predictions' | 'admin';
 
 export const DASHBOARD_TABS: { id: DashboardTab; label: string }[] = [
   { id: 'live', label: 'Live' },
   { id: 'predictions', label: 'Predictions' },
-  { id: 'creator', label: 'Creator Mode' },
   { id: 'admin', label: 'Admin' },
 ];
+
+/** Data source mode shown by the Data Health card. MVP runs in 'mock'. */
+export type DataMode = 'mock' | 'live' | 'cached' | 'error';
 
 /** Left-sidebar app sections. */
 export type AppSection =
@@ -18,14 +20,6 @@ export type AppSection =
   | 'alerts'
   | 'watchlist'
   | 'settings';
-
-/** A single chat turn in the (offline, scripted) AI Agent. */
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'agent';
-  text: string;
-  time: string;
-}
 
 /** A notification/alert item derived from game events. */
 export interface AlertItem {

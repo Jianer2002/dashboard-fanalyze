@@ -42,21 +42,21 @@ npx tsc --noEmit # type-check
   dashboard re-renders for the selected game's state.
 - **Tabs** (top nav):
   - **Live** — scoreboard hero, win probability (area chart), momentum, team
-    stats, play-by-play feed, drive summary, top players, AI Agent, Creator Mode,
-    and betting-style insights.
+    stats, play-by-play feed, drive summary, top players, betting-style insights,
+    data health, and the reserved AI Agent panel.
   - **Predictions** — win probability, momentum, betting insights, player impact.
-  - **Creator Mode** — caption studio + AI Agent.
   - **Admin** — computed model output as raw JSON + data-health panel.
-- **Top-right** — notifications bell (derived from game events), help, and the
-  account menu.
+- **Top-right** — data-status pill, notifications bell (derived from game events),
+  help, and the account menu.
 
-### AI Agent & Creator Mode (offline mocks)
+### AI Agent (reserved for Week 8)
 
-Both are **fully simulated and run entirely in the browser** — there is no LLM,
-no chat backend, and no external API. The AI Agent (`lib/utils/scriptedAssistant.ts`)
-pattern-matches your question against the mock game state and returns a scripted
-answer. Creator Mode (`lib/utils/creatorCaption.ts`) assembles a caption from local
-templates. They exist to demo the future UX without any real AI integration.
+The AI Agent panel is a **non-interactive placeholder**. The dashboard intern does
+not build the agent — a separate intern builds it and it merges in Week 8. The
+panel already exposes the integration contract (`AIAgentIntegrationProps`,
+`GameContext`, `AIAgentResponse` in `lib/types/nfl.ts`) and receives the selected
+game's context, so the merge is a drop-in component swap. See
+[docs/AI_AGENT_INTEGRATION.md](docs/AI_AGENT_INTEGRATION.md).
 
 ## How the mock data works
 
@@ -84,11 +84,13 @@ simulated / informational only.
 
 ```
 app/                       Next.js App Router (layout, /, /dashboard)
-components/layout/          TopNav, DashboardShell
-components/dashboard/       All feature cards + shared StatusBadge / DashboardCard
-lib/types/                  TypeScript domain + UI types
+components/layout/          Sidebar, TopNav, DashboardShell
+components/dashboard/       Feature cards (incl. AIAgentPlaceholder, DataHealthCard)
+components/sections/        Sidebar section views (Games, Players, Alerts, …)
+lib/types/                  TypeScript domain + UI types (incl. AI Agent contract)
 lib/mock-data/              Mock games, plays, players
 lib/utils/                  Formatters, win-probability & momentum models
+docs/                      PRD, design rules, QA checklist, demo & AI-merge guide
 ```
 
 ## Tech stack

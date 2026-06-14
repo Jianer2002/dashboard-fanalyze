@@ -13,14 +13,19 @@ interface GameSelectorProps {
   onSelect: (id: string) => void;
 }
 
-function Matchup({ game }: { game: GameState }) {
+function Matchup({ game, compact = false }: { game: GameState; compact?: boolean }) {
   return (
     <span className="flex items-center gap-2">
       <span className="font-semibold text-white">{game.away.abbreviation}</span>
       <span className="text-white/30">@</span>
       <span className="font-semibold text-white">{game.home.abbreviation}</span>
       {game.status !== 'upcoming' && (
-        <span className="text-sm font-medium tabular-nums text-white/50">
+        <span
+          className={cn(
+            'text-sm font-medium tabular-nums text-white/50',
+            compact && 'hidden sm:inline',
+          )}
+        >
           {game.scoreAway}–{game.scoreHome}
         </span>
       )}
@@ -49,11 +54,19 @@ export default function GameSelector({ games, selectedId, onSelect }: GameSelect
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/8 bg-card px-4 py-3 text-left transition-colors hover:border-white/16 sm:w-auto sm:min-w-[320px]"
+        className="flex items-center justify-between gap-2 rounded-xl border border-white/8 bg-card px-3 py-2 text-left transition-colors hover:border-white/16 sm:gap-3 sm:px-4 sm:py-3 sm:min-w-[320px]"
       >
-        <span className="flex items-center gap-3">
-          <Matchup game={selected} />
-          <StatusBadge status={selected.status} detail={formatStatusLabel(selected)} />
+        <span className="flex items-center gap-2 sm:gap-3">
+          <Matchup game={selected} compact />
+          {selected.status === 'live' && (
+            <span className="relative flex h-1.5 w-1.5 sm:hidden">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-400" />
+            </span>
+          )}
+          <span className="hidden sm:inline-flex">
+            <StatusBadge status={selected.status} detail={formatStatusLabel(selected)} />
+          </span>
         </span>
         <ChevronDown
           className={cn(

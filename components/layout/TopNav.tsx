@@ -6,6 +6,7 @@ import type { GameState } from '@/lib/types/nfl';
 import type { AlertItem, AppSection, DashboardTab } from '@/lib/types/ui';
 import { DASHBOARD_TABS } from '@/lib/types/ui';
 import { cn } from '@/lib/utils';
+import DataHealthIndicator from '@/components/dashboard/DataHealthIndicator';
 
 interface TopNavProps {
   activeGame: GameState;
@@ -88,8 +89,13 @@ export default function TopNav({
           })}
         </nav>
 
-        {/* Right: bell / help / user */}
-        <div ref={ref} className="flex items-center gap-1">
+        {/* Right: data status / bell / help / user */}
+        <div ref={ref} className="flex shrink-0 items-center gap-1">
+          <DataHealthIndicator
+            game={activeGame}
+            variant="inline"
+            className="mr-1 hidden lg:inline-flex"
+          />
           {/* Notifications */}
           <div className="relative">
             <button
@@ -159,14 +165,14 @@ export default function TopNav({
                 <div className="px-3 py-2">
                   <p className="text-sm font-semibold text-white">Fanalyze Help</p>
                   <p className="mt-1 text-xs text-white/50">
-                    This is a mock-data demo. All scores, stats, insights, and the AI Agent are
-                    simulated locally — no live feeds or external services are connected.
+                    This is a mock-data demo. All scores, stats, and insights are simulated
+                    locally — no live feeds or external services are connected.
                   </p>
                 </div>
                 <ul className="border-t border-white/8 text-xs text-white/70">
                   <li className="px-3 py-2">• Switch games from the selector, top-left.</li>
-                  <li className="px-3 py-2">• Tabs switch Live / Predictions / Creator / Admin.</li>
-                  <li className="px-3 py-2">• The AI Agent answers from the mock game state.</li>
+                  <li className="px-3 py-2">• Tabs switch Live / Predictions / Admin.</li>
+                  <li className="px-3 py-2">• The AI Agent panel is reserved for the Week 8 merge.</li>
                 </ul>
               </Dropdown>
             )}

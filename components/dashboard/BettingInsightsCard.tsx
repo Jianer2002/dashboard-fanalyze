@@ -111,7 +111,8 @@ export default function BettingInsightsCard({ game, players, winProb, badge }: B
         />
       </div>
       <p className="mt-3 border-t border-white/8 pt-2.5 text-center text-[10px] leading-relaxed text-white/30">
-        For informational purposes only. Not financial advice.
+        Fanalyze insights are for informational and entertainment purposes only. Fanalyze does
+        not offer wagering or guarantee outcomes.
       </p>
     </DashboardCard>
   );

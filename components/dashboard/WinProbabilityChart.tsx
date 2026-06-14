@@ -1,11 +1,11 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import {
   Area,
   AreaChart,
   CartesianGrid,
   ReferenceLine,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -46,8 +46,29 @@ interface WinProbabilityChartProps {
   game: GameState;
 }
 
-/** Client-only area chart of away win probability over game time. */
+/**
+ * Client-only area chart of away win probability over game time.
+ *
+ * We measure the wrapper ourselves and pass explicit pixel dimensions to the
+ * chart instead of using <ResponsiveContainer>. Recharts' ResponsiveContainer
+ * intermittently measures width/height as -1 on first paint (dynamic import +
+ * React 19), leaving the chart blank until a window resize. A ResizeObserver
+ * gives us correct dimensions on mount and keeps the chart responsive.
+ */
 export default function WinProbabilityChart({ data, game }: WinProbabilityChartProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const tickFormatter = (t: number) => {
     if (t === 0) return 'KICKOFF';
     if (t === 30) return 'HALF';
@@ -56,45 +77,52 @@ export default function WinProbabilityChart({ data, game }: WinProbabilityChartP
   };
 
   return (
-    <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: -24 }}>
-        <defs>
-          <linearGradient id="wpFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={AWAY_COLOR} stopOpacity={0.45} />
-            <stop offset="100%" stopColor={AWAY_COLOR} stopOpacity={0.02} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-        <XAxis
-          dataKey="t"
-          type="number"
-          domain={[0, 60]}
-          ticks={[0, 30, 60]}
-          tickFormatter={tickFormatter}
-          tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }}
-          axisLine={false}
-          tickLine={false}
-        />
-        <YAxis
-          domain={[0, 100]}
-          ticks={[0, 50, 100]}
-          tickFormatter={(v) => `${v}%`}
-          tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }}
-          axisLine={false}
-          tickLine={false}
-          width={36}
-        />
-        <ReferenceLine y={50} stroke="rgba(255,255,255,0.15)" strokeDasharray="4 4" />
-        <Tooltip content={<ChartTooltip game={game} />} cursor={{ stroke: 'rgba(255,255,255,0.2)' }} />
-        <Area
-          type="monotone"
-          dataKey="away"
-          stroke={AWAY_COLOR}
-          strokeWidth={2}
-          fill="url(#wpFill)"
-          isAnimationActive={false}
-        />
-      </AreaChart>
-    </ResponsiveContainer>
+    <div ref={wrapRef} className="h-full w-full">
+      {size.w > 0 && size.h > 0 && (
+        <AreaChart
+          width={size.w}
+          height={size.h}
+          data={data}
+          margin={{ top: 6, right: 6, bottom: 0, left: -24 }}
+        >
+          <defs>
+            <linearGradient id="wpFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={AWAY_COLOR} stopOpacity={0.45} />
+              <stop offset="100%" stopColor={AWAY_COLOR} stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+          <XAxis
+            dataKey="t"
+            type="number"
+            domain={[0, 60]}
+            ticks={[0, 30, 60]}
+            tickFormatter={tickFormatter}
+            tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            domain={[0, 100]}
+            ticks={[0, 50, 100]}
+            tickFormatter={(v) => `${v}%`}
+            tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }}
+            axisLine={false}
+            tickLine={false}
+            width={36}
+          />
+          <ReferenceLine y={50} stroke="rgba(255,255,255,0.15)" strokeDasharray="4 4" />
+          <Tooltip content={<ChartTooltip game={game} />} cursor={{ stroke: 'rgba(255,255,255,0.2)' }} />
+          <Area
+            type="monotone"
+            dataKey="away"
+            stroke={AWAY_COLOR}
+            strokeWidth={2}
+            fill="url(#wpFill)"
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      )}
+    </div>
   );
 }

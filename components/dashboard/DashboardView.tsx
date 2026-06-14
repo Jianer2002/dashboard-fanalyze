@@ -1,4 +1,11 @@
-import type { GameState, Momentum, Play, PlayerStat, WinProbability } from '@/lib/types/nfl';
+import type {
+  GameContext,
+  GameState,
+  Momentum,
+  Play,
+  PlayerStat,
+  WinProbability,
+} from '@/lib/types/nfl';
 import type { DashboardTab } from '@/lib/types/ui';
 import ScoreboardHero from '@/components/dashboard/ScoreboardHero';
 import WinProbabilityCard from '@/components/dashboard/WinProbabilityCard';
@@ -8,10 +15,15 @@ import LiveGameFeed from '@/components/dashboard/LiveGameFeed';
 import DriveSummaryCard from '@/components/dashboard/DriveSummaryCard';
 import PlayerImpactCard from '@/components/dashboard/PlayerImpactCard';
 import BettingInsightsCard from '@/components/dashboard/BettingInsightsCard';
-import AIAgentCard from '@/components/dashboard/AIAgentCard';
-import CreatorModeCard from '@/components/dashboard/CreatorModeCard';
-import DataHealthIndicator from '@/components/dashboard/DataHealthIndicator';
+import DataHealthCard from '@/components/dashboard/DataHealthCard';
+import AIAgentPlaceholder from '@/components/dashboard/AIAgentPlaceholder';
 import DashboardCard from '@/components/dashboard/DashboardCard';
+
+interface DataHealthState {
+  lastRefreshed: number;
+  refreshing: boolean;
+  onRefresh: () => void;
+}
 
 interface DashboardViewProps {
   game: GameState;
@@ -20,6 +32,7 @@ interface DashboardViewProps {
   winProb: WinProbability;
   momentum: Momentum;
   activeTab: DashboardTab;
+  dataHealth: DataHealthState;
   showMovement?: boolean;
 }
 
@@ -30,8 +43,18 @@ export default function DashboardView({
   winProb,
   momentum,
   activeTab,
+  dataHealth,
   showMovement = true,
 }: DashboardViewProps) {
+  // The exact context object the AI Agent will receive at the Week-8 merge.
+  const gameContext: GameContext = {
+    game,
+    winProbability: winProb,
+    momentum,
+    topPlayers: [...players].sort((a, b) => b.impactScore - a.impactScore),
+    recentPlays: plays,
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <ScoreboardHero game={game} />
@@ -49,16 +72,18 @@ export default function DashboardView({
             <PlayerImpactCard game={game} players={players} badge={4} />
           </div>
           <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
-            <AIAgentCard
-              key={game.id}
-              game={game}
-              plays={plays}
-              players={players}
-              winProb={winProb}
-              momentum={momentum}
-            />
-            <CreatorModeCard game={game} players={players} momentum={momentum} />
             <BettingInsightsCard game={game} players={players} winProb={winProb} badge={5} />
+            <DataHealthCard
+              lastRefreshed={dataHealth.lastRefreshed}
+              refreshing={dataHealth.refreshing}
+              onRefresh={dataHealth.onRefresh}
+              badge={6}
+            />
+            <AIAgentPlaceholder
+              selectedGameId={game.id}
+              gameContext={gameContext}
+              gameStatus={game.status}
+            />
           </div>
         </div>
       )}
@@ -79,23 +104,13 @@ export default function DashboardView({
         </div>
       )}
 
-      {activeTab === 'creator' && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <CreatorModeCard game={game} players={players} momentum={momentum} variant="full" />
-          <AIAgentCard
-            key={game.id}
-            game={game}
-            plays={plays}
-            players={players}
-            winProb={winProb}
-            momentum={momentum}
-          />
-        </div>
-      )}
-
       {activeTab === 'admin' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <DataHealthIndicator game={game} variant="card" />
+          <DataHealthCard
+            lastRefreshed={dataHealth.lastRefreshed}
+            refreshing={dataHealth.refreshing}
+            onRefresh={dataHealth.onRefresh}
+          />
           <DashboardCard title="Raw Game State" subtitle="Computed model output (mock)" className="lg:col-span-2">
             <pre className="max-h-[28rem] overflow-auto rounded-lg bg-black/40 p-3 text-[11px] leading-relaxed text-emerald-300/80">
               {JSON.stringify(

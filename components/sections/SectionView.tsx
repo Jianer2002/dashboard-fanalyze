@@ -351,8 +351,9 @@ export default function SectionView(props: SectionViewProps) {
       </DashboardCard>
       <DashboardCard title="About">
         <p className="text-sm text-white/50">
-          Fanalyze is a mock-data demo. Scores, stats, insights, the AI Agent, and Creator Mode are all
-          generated locally — no external APIs, accounts, or sportsbook integration.
+          Fanalyze is a mock-data demo. Scores, stats, and insights are all generated locally —
+          no external APIs, accounts, or sportsbook integration. The AI Agent panel is reserved
+          for a Week 8 integration.
         </p>
         <a
           href="#"

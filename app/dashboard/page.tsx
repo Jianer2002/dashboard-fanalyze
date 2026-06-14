@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import DashboardShell from '@/components/layout/DashboardShell';
 import GameSelector from '@/components/dashboard/GameSelector';
 import DashboardView from '@/components/dashboard/DashboardView';
@@ -25,6 +25,26 @@ export default function DashboardPage() {
     compact: false,
     reduceMotion: false,
   });
+  const [lastRefreshed, setLastRefreshed] = useState<number>(() => Date.now());
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshTimer = useRef<number | null>(null);
+
+  // Mock "manual refresh": re-reads the static snapshot and stamps it "just now".
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    if (refreshTimer.current) window.clearTimeout(refreshTimer.current);
+    refreshTimer.current = window.setTimeout(() => {
+      setLastRefreshed(Date.now());
+      setRefreshing(false);
+    }, 600);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (refreshTimer.current) window.clearTimeout(refreshTimer.current);
+    },
+    [],
+  );
 
   const game = useMemo(() => getGameById(selectedGameId) ?? mockGames[0], [selectedGameId]);
   const plays = useMemo(() => getPlaysByGameId(game.id), [game.id]);
@@ -73,6 +93,7 @@ export default function DashboardPage() {
         momentum={momentum}
         activeTab={activeTab}
         showMovement={settings.movement}
+        dataHealth={{ lastRefreshed, refreshing, onRefresh: handleRefresh }}
       />
     ) : (
       <SectionView

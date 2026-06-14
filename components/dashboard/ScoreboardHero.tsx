@@ -154,10 +154,52 @@ function CenterColumn({ game }: { game: GameState }) {
   );
 }
 
+/** Compact stacked team row for the mobile hero layout. */
+function MobileTeamRow({ game, side }: { game: GameState; side: TeamSide }) {
+  const team = side === 'home' ? game.home : game.away;
+  const isFinal = game.status === 'final';
+  const isWinner =
+    isFinal &&
+    (side === 'home' ? game.scoreHome > game.scoreAway : game.scoreAway > game.scoreHome);
+  const dimmed = isFinal && !isWinner;
+  const score = side === 'home' ? game.scoreHome : game.scoreAway;
+  const hasBall = game.status === 'live' && game.situation?.possession === side;
+
+  return (
+    <div className="flex items-center gap-3">
+      <TeamLogo team={team} />
+      <div className="min-w-0 flex-1">
+        <p className={cn('truncate text-lg font-bold leading-tight', dimmed ? 'text-white/55' : 'text-white')}>
+          {team.name}
+        </p>
+        <p className="text-xs font-semibold" style={{ color: team.primaryColor }}>
+          {team.abbreviation} · {team.record}
+        </p>
+      </div>
+      {hasBall && <PossessionDots active />}
+      {game.status !== 'upcoming' && (
+        <span className={cn('text-4xl font-bold tabular-nums', dimmed ? 'text-white/45' : 'text-white')}>
+          {score}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function ScoreboardHero({ game }: ScoreboardHeroProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-white/8 bg-card">
-      <div className="flex items-center justify-between gap-2 px-3 py-5 sm:gap-4 sm:px-8">
+      {/* Mobile: teams stacked, game state below */}
+      <div className="flex flex-col gap-3 px-4 py-4 sm:hidden">
+        <MobileTeamRow game={game} side="away" />
+        <MobileTeamRow game={game} side="home" />
+        <div className="border-t border-white/8 pt-3">
+          <CenterColumn game={game} />
+        </div>
+      </div>
+
+      {/* Tablet & up: single horizontal row */}
+      <div className="hidden items-center justify-between gap-4 px-8 py-5 sm:flex">
         <TeamBlock game={game} side="away" />
         <Score game={game} side="away" />
         <CenterColumn game={game} />
