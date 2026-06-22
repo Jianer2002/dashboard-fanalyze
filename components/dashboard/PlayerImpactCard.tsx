@@ -29,6 +29,38 @@ function TrendIcon({ trend }: { trend: Trend }) {
   return <ArrowRight className="h-3 w-3 text-white/40" />;
 }
 
+/** Radial impact-score indicator: green >70, amber 40–70, red <40. */
+function ImpactDial({ score }: { score: number }) {
+  const size = 36;
+  const stroke = 3.5;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, score));
+  const offset = c * (1 - pct / 100);
+  const color = score > 70 ? '#22c55e' : score >= 40 ? '#f59e0b' : '#ef4444';
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold tabular-nums text-white">
+        {Math.round(score)}
+      </span>
+    </div>
+  );
+}
+
 export default function PlayerImpactCard({ game, players, badge }: PlayerImpactCardProps) {
   const [expanded, setExpanded] = useState(false);
   const ranked = [...players].sort((a, b) => b.impactScore - a.impactScore);
@@ -79,9 +111,9 @@ export default function PlayerImpactCard({ game, players, badge }: PlayerImpactC
               <span className="text-center text-xs font-semibold" style={{ color: team.primaryColor }}>
                 {team.abbreviation}
               </span>
-              <span className="text-right text-sm font-bold tabular-nums text-white">
-                {player.impactScore.toFixed(1)}
-              </span>
+              <div className="flex justify-end">
+                <ImpactDial score={player.impactScore} />
+              </div>
             </li>
           );
         })}

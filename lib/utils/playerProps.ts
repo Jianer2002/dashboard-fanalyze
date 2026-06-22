@@ -3,7 +3,10 @@ import type { GameState, PlayerStat, Trend } from '@/lib/types/nfl';
 // Derives a representative player prop (passing yards) and a pace projection
 // from the mock player data. Informational only — no real sportsbook lines.
 
-export interface PlayerProp {
+// Renamed from `PlayerProp` to avoid colliding with the richer `PlayerProp`
+// domain type in lib/types/nfl.ts. This one only models the single
+// passing-yards "pace" shown on the Live tab's Betting-Style Insights card.
+export interface PassingPropPace {
   player: PlayerStat;
   statName: string;
   line: number;
@@ -34,7 +37,7 @@ function roundToHalf(n: number): number {
 }
 
 /** Build a passing-yards prop pace from the top quarterback in the game. */
-export function topPassingProp(game: GameState, players: PlayerStat[]): PlayerProp | null {
+export function topPassingProp(game: GameState, players: PlayerStat[]): PassingPropPace | null {
   const qb = [...players]
     .filter((p) => p.position.toUpperCase().includes('QB'))
     .sort((a, b) => b.impactScore - a.impactScore)[0];

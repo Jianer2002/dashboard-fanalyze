@@ -53,7 +53,7 @@ export default function WinProbabilityCard({
       buildWinProbabilityTimeline(game, plays, winProb.home).map((p) => ({
         t: p.t,
         label: p.label,
-        away: 100 - p.home,
+        home: p.home,
       })),
     [game, plays, winProb.home],
   );
