@@ -50,7 +50,7 @@ export default function QuarterScoreCard({ game, badge }: QuarterScoreCardProps)
         <td className="py-2 pl-1 pr-2">
           <div className="flex items-center gap-2">
             <span
-              className="flex h-6 w-6 items-center justify-center rounded text-[9px] font-bold text-white"
+              className="flex h-6 w-6 items-center justify-center rounded text-[9px] font-bold text-[#fff]"
               style={{ backgroundColor: team.primaryColor }}
             >
               {team.abbreviation}

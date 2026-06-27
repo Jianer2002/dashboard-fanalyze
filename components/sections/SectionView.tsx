@@ -190,7 +190,7 @@ export default function SectionView(props: SectionViewProps) {
                 <li key={`${game.id}-${player.id}`} className="flex items-center gap-3 px-4 py-2.5">
                   <span className="w-5 text-center text-xs font-bold tabular-nums text-white/30">{i + 1}</span>
                   <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-[#fff]"
                     style={{ backgroundColor: team.primaryColor }}
                   >
                     {team.abbreviation}

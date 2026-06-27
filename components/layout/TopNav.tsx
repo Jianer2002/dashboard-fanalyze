@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Bell, ChevronDown, HelpCircle, Radio, Settings, User } from 'lucide-react';
+import { Bell, ChevronDown, HelpCircle, Moon, Radio, Settings, Sun, User } from 'lucide-react';
 import type { GameState } from '@/lib/types/nfl';
 import type { AlertItem, AppSection, DashboardTab } from '@/lib/types/ui';
 import { DASHBOARD_TABS } from '@/lib/types/ui';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/utils/theme';
 import DataHealthIndicator from '@/components/dashboard/DataHealthIndicator';
 
 interface TopNavProps {
@@ -19,7 +20,7 @@ interface TopNavProps {
   onNavigate: (section: AppSection) => void;
 }
 
-type MenuId = 'bell' | 'help' | 'user' | null;
+type MenuId = 'settings' | 'bell' | 'help' | 'user' | null;
 
 export default function TopNav({
   activeGame,
@@ -33,6 +34,7 @@ export default function TopNav({
 }: TopNavProps) {
   const [menu, setMenu] = useState<MenuId>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     if (!menu) return;
@@ -46,15 +48,15 @@ export default function TopNav({
   const toggle = (id: Exclude<MenuId, null>) => setMenu((m) => (m === id ? null : id));
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/8 bg-[#0a0a0a]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         {/* Left: logo + selector */}
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex shrink-0 items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-blue-700 text-sm font-bold text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-[var(--brand-grad-end)] text-sm font-bold text-[#fff]">
               F
             </span>
-            <span className="hidden text-base font-bold tracking-tight text-white sm:inline">
+            <span className="hidden text-base font-bold tracking-tight text-foreground sm:inline">
               Fanalyze
             </span>
           </div>
@@ -89,13 +91,64 @@ export default function TopNav({
           })}
         </nav>
 
-        {/* Right: data status / bell / help / user */}
+        {/* Right: data status / settings / bell / help / user */}
         <div ref={ref} className="flex shrink-0 items-center gap-1">
           <DataHealthIndicator
             game={activeGame}
             variant="inline"
             className="mr-1 hidden lg:inline-flex"
           />
+
+          {/* Display settings */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => toggle('settings')}
+              aria-label="Display settings"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+            >
+              <Settings className="h-[18px] w-[18px]" />
+            </button>
+            {menu === 'settings' && (
+              <Dropdown>
+                <div className="border-b border-white/8 px-3 py-2.5">
+                  <p className="text-sm font-semibold text-white">Display Settings</p>
+                </div>
+                <div className="flex items-center justify-between gap-3 px-3 py-3">
+                  <span className="text-sm text-white/70">Theme</span>
+                  <div className="flex items-center gap-0.5 rounded-full border border-white/10 bg-white/5 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (theme !== 'dark') toggleTheme();
+                      }}
+                      className={cn(
+                        'flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+                        theme === 'dark' ? 'bg-white/15 text-white' : 'text-white/45 hover:text-white',
+                      )}
+                    >
+                      <Moon className="h-3.5 w-3.5" /> Dark
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (theme !== 'light') toggleTheme();
+                      }}
+                      className={cn(
+                        'flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+                        theme === 'light'
+                          ? 'bg-[#fff] text-[#2d5a27] shadow-sm ring-1 ring-[#d8e4d8]'
+                          : 'text-white/45 hover:text-white',
+                      )}
+                    >
+                      <Sun className="h-3.5 w-3.5" /> Light
+                    </button>
+                  </div>
+                </div>
+              </Dropdown>
+            )}
+          </div>
+
           {/* Notifications */}
           <div className="relative">
             <button
@@ -106,7 +159,7 @@ export default function TopNav({
             >
               <Bell className="h-[18px] w-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-[#fff]">
                   {unreadCount}
                 </span>
               )}

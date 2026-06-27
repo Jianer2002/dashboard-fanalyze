@@ -115,6 +115,89 @@
   --sidebar-accent-foreground: #f9fafb;
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #3b82f6;
+
+  /* Component surfaces (additive — keep the existing dark values). */
+  --sidebar-surface: #0d0d0d;
+  --brand-grad-end: #1d4ed8;
+}
+
+/* ---------------------------------------------------------------------------
+   Light theme — Fanalyze brand. Purely additive: only applies when
+   data-theme="light" is set, so dark mode is completely unchanged.
+   --------------------------------------------------------------------------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Brand-named tokens */
+  --bg-primary: #ffffff;
+  --bg-card: #f8faf8;
+  --bg-card-hover: #f0f4f0;
+  --border-color: #d8e4d8;
+  --text-primary: #1a1a1a;
+  --text-secondary: #3d3d3d;
+  --text-muted: #6b7280;
+  --accent-green: #2d5a27;
+  --accent-green-light: #c8e6c0;
+  --accent-blue: #2d5a27; /* replace blue accent with brand green in light mode */
+  --live-red: #dc2626;
+  --positive: #2d5a27;
+  --negative: #dc2626;
+
+  /* Map the existing design tokens to the light brand palette so every
+     bg-card / text-foreground / border-border / bg-primary adapts. */
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #2d5a27;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f4f0;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f0f4f0;
+  --muted-foreground: #6b7280;
+  --accent: #c8e6c0;
+  --accent-foreground: #2d5a27;
+  --destructive: #dc2626;
+  --border: #d8e4d8;
+  --input: #d8e4d8;
+  --ring: #2d5a27;
+  --chart-1: #2d5a27;
+  --chart-2: #2d5a27;
+  --chart-3: #f59e0b;
+  --chart-4: #6b7280;
+  --chart-5: #dc2626;
+  --sidebar: #f0f4f0;
+  --sidebar-foreground: #3d3d3d;
+  --sidebar-primary: #2d5a27;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #c8e6c0;
+  --sidebar-accent-foreground: #2d5a27;
+  --sidebar-border: #d8e4d8;
+  --sidebar-ring: #2d5a27;
+  --sidebar-surface: #f0f4f0;
+  --brand-grad-end: #2d5a27;
+
+  /* Flip Tailwind's white-opacity utilities (text-white/X, bg-white/X,
+     border-white/X) to dark ink so on-surface content inverts. Elements that
+     sit on team/primary colors use literal #fff instead. */
+  --color-white: #1a1a1a;
+}
+
+/* Brand-tinted card shadow in light mode. */
+[data-theme='light'] .fz-card {
+  box-shadow: 0 1px 4px rgba(45, 90, 39, 0.08);
+}
+
+/* Light-mode active sidebar item: solid brand green, white text. Done in CSS
+   (not JS) so SSR and client markup match — no hydration flash. */
+[data-theme='light'] .fz-nav-active {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+[data-theme='light'] .fz-nav-accent {
+  display: none;
 }
 
 @layer base {

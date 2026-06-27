@@ -31,12 +31,12 @@ export default function DashboardCard({
   return (
     <section
       className={cn(
-        'rounded-xl border border-white/8 bg-card shadow-sm shadow-black/20',
+        'fz-card rounded-xl border border-border bg-card shadow-sm shadow-black/20',
         className,
       )}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
+        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
             {badge !== undefined && (
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-[11px] font-bold text-primary">

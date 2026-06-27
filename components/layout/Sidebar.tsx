@@ -56,26 +56,31 @@ function NavButton({
       aria-current={active ? 'page' : undefined}
       className={cn(
         'group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-        active ? 'bg-primary/15 text-primary' : 'text-white/50 hover:bg-white/5 hover:text-white',
+        // `fz-nav-active` lets CSS recolor the active item to solid green in
+        // light mode (handled in globals.css), avoiding a JS theme branch that
+        // would render different SSR vs client markup.
+        active ? 'fz-nav-active bg-primary/15 text-primary' : 'text-white/50 hover:bg-white/5 hover:text-white',
       )}
     >
       <span className="relative">
         <Icon className="h-[18px] w-[18px]" />
         {badge !== undefined && badge > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold text-white">
+          <span className="absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-bold text-[#fff]">
             {badge}
           </span>
         )}
       </span>
       <span className="truncate">{item.label}</span>
-      {active && <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r bg-primary" />}
+      {active && (
+        <span className="fz-nav-accent absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r bg-primary" />
+      )}
     </button>
   );
 }
 
 export default function Sidebar({ active, onSelect, alertCount = 0 }: SidebarProps) {
   return (
-    <aside className="sticky top-0 z-20 hidden h-screen w-44 shrink-0 flex-col border-r border-white/8 bg-[#0d0d0d] px-2 py-3 lg:flex">
+    <aside className="sticky top-0 z-20 hidden h-screen w-44 shrink-0 flex-col border-r border-border bg-[var(--sidebar-surface)] px-2 py-3 lg:flex">
       <nav className="flex flex-1 flex-col gap-0.5">
         {TOP_ITEMS.map((item) => (
           <NavButton
@@ -88,7 +93,7 @@ export default function Sidebar({ active, onSelect, alertCount = 0 }: SidebarPro
         ))}
       </nav>
 
-      <div className="border-t border-white/8 pt-1">
+      <div className="border-t border-border pt-1">
         <NavButton
           item={{ id: 'settings', label: 'Settings', icon: Settings }}
           active={active === 'settings'}

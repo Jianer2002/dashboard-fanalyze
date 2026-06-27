@@ -23,7 +23,7 @@ function TeamLogo({ team }: { team: Team }) {
         strokeWidth="1.5"
       />
       <polygon points="24,3 43,14 24,24 5,14" fill="rgba(255,255,255,0.12)" />
-      <text x="24" y="30" textAnchor="middle" className="fill-white font-bold" style={{ fontSize: 13 }}>
+      <text x="24" y="30" textAnchor="middle" className="fill-[#fff] font-bold" style={{ fontSize: 13 }}>
         {team.abbreviation}
       </text>
     </svg>

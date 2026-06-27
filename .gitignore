@@ -24,6 +24,11 @@
 .DS_Store
 *.pem
 
+# Word documents — keep these out of git (store in docs/reports locally)
+*.docx
+*.xlsx
+~$*
+
 # debug
 npm-debug.log*
 yarn-debug.log*

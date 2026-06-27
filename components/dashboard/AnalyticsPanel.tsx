@@ -273,7 +273,7 @@ function PropsTab({ game, selectedPhase }: { game: GameState; selectedPhase: Gam
               const value = scaled(t.projected);
               return (
                 <PropRow
-                  key={t.label}
+                  key={`${t.label}-${t.teamAbbr}`}
                   name={t.label}
                   meta={t.teamAbbr}
                   line={t.line}

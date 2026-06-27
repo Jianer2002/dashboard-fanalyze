@@ -38,7 +38,7 @@ function MiniLogo({ team }: { team: Team }) {
         stroke="rgba(255,255,255,0.18)"
         strokeWidth="1"
       />
-      <text x="14" y="18" textAnchor="middle" className="fill-white font-bold" style={{ fontSize: 7 }}>
+      <text x="14" y="18" textAnchor="middle" className="fill-[#fff] font-bold" style={{ fontSize: 7 }}>
         {team.abbreviation}
       </text>
     </svg>

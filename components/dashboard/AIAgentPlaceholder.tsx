@@ -27,7 +27,7 @@ export default function AIAgentPlaceholder({
     >
       <div className="relative mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/30 to-blue-700/20">
         <Sparkles className="h-6 w-6 text-primary/80" />
-        <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-white/10 bg-[#0a0a0a]">
+        <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-white/10 bg-background">
           <Lock className="h-3 w-3 text-white/40" />
         </span>
       </div>

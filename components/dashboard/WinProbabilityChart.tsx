@@ -11,10 +11,11 @@ import {
   YAxis,
 } from 'recharts';
 import type { GameState } from '@/lib/types/nfl';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/utils/theme';
 
-/** Line color for the win-probability series (design-system blue). */
+/** Away win-probability accent (used by the card header). */
 export const AWAY_COLOR = '#3b82f6';
-const LINE_COLOR = '#3b82f6';
 
 export interface ChartPoint {
   t: number;
@@ -27,15 +28,22 @@ function ChartTooltip({
   active,
   payload,
   game,
+  light,
 }: {
   active?: boolean;
   payload?: { payload: ChartPoint }[];
   game: GameState;
+  light: boolean;
 }) {
   if (!active || !payload?.length) return null;
   const home = Math.round(payload[0].payload.home);
   return (
-    <div className="rounded-md border border-white/10 bg-[#1a1a1a] px-2.5 py-1.5 text-xs shadow-lg">
+    <div
+      className={cn(
+        'rounded-md border px-2.5 py-1.5 text-xs shadow-lg',
+        light ? 'border-[#d8e4d8] bg-[#fff]' : 'border-white/10 bg-[#1a1a1a]',
+      )}
+    >
       <p className="mb-0.5 text-white/40">{payload[0].payload.label}</p>
       <p className="text-white/80">
         {game.home.abbreviation} {home}% · {game.away.abbreviation} {100 - home}%
@@ -50,16 +58,13 @@ interface WinProbabilityChartProps {
 }
 
 /**
- * Client-only area chart of home win probability over game time. The fill is
- * split at the 50% line: home-team color above, away-team color below.
- *
- * We measure the wrapper ourselves and pass explicit pixel dimensions to the
- * chart instead of using <ResponsiveContainer>. Recharts' ResponsiveContainer
- * intermittently measures width/height as -1 on first paint (dynamic import +
- * React 19), leaving the chart blank until a window resize. A ResizeObserver
- * gives us correct dimensions on mount and keeps the chart responsive.
+ * Client-only area chart of home win probability over game time. In dark mode
+ * the fill splits at 50% (home color above, away color below); in light mode it
+ * uses the brand green. Measured wrapper keeps it SSR-safe.
  */
 export default function WinProbabilityChart({ data, game }: WinProbabilityChartProps) {
+  const { theme } = useTheme();
+  const light = theme === 'light';
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -72,6 +77,12 @@ export default function WinProbabilityChart({ data, game }: WinProbabilityChartP
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  const lineColor = light ? '#2d5a27' : '#3b82f6';
+  const gridStroke = light ? '#e0e8e0' : 'rgba(255,255,255,0.06)';
+  const tickFill = light ? '#6b7280' : 'rgba(255,255,255,0.35)';
+  const refStroke = light ? '#d8e4d8' : 'rgba(255,255,255,0.15)';
+  const cursorStroke = light ? 'rgba(45,90,39,0.4)' : 'rgba(255,255,255,0.2)';
 
   const tickFormatter = (t: number) => {
     if (t === 0) return 'KICKOFF';
@@ -90,22 +101,30 @@ export default function WinProbabilityChart({ data, game }: WinProbabilityChartP
           margin={{ top: 6, right: 6, bottom: 0, left: -24 }}
         >
           <defs>
-            {/* Split at the 50% line: home color above, away color below. */}
             <linearGradient id="wpFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={game.home.primaryColor} stopOpacity={0.15} />
-              <stop offset="50%" stopColor={game.home.primaryColor} stopOpacity={0.15} />
-              <stop offset="50%" stopColor={game.away.primaryColor} stopOpacity={0.15} />
-              <stop offset="100%" stopColor={game.away.primaryColor} stopOpacity={0.15} />
+              {light ? (
+                <>
+                  <stop offset="0%" stopColor="#2d5a27" stopOpacity={0.12} />
+                  <stop offset="100%" stopColor="#2d5a27" stopOpacity={0.12} />
+                </>
+              ) : (
+                <>
+                  <stop offset="0%" stopColor={game.home.primaryColor} stopOpacity={0.15} />
+                  <stop offset="50%" stopColor={game.home.primaryColor} stopOpacity={0.15} />
+                  <stop offset="50%" stopColor={game.away.primaryColor} stopOpacity={0.15} />
+                  <stop offset="100%" stopColor={game.away.primaryColor} stopOpacity={0.15} />
+                </>
+              )}
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
           <XAxis
             dataKey="t"
             type="number"
             domain={[0, 60]}
             ticks={[0, 30, 60]}
             tickFormatter={tickFormatter}
-            tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }}
+            tick={{ fill: tickFill, fontSize: 9 }}
             axisLine={false}
             tickLine={false}
           />
@@ -113,17 +132,17 @@ export default function WinProbabilityChart({ data, game }: WinProbabilityChartP
             domain={[0, 100]}
             ticks={[0, 50, 100]}
             tickFormatter={(v) => `${v}%`}
-            tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }}
+            tick={{ fill: tickFill, fontSize: 9 }}
             axisLine={false}
             tickLine={false}
             width={36}
           />
-          <ReferenceLine y={50} stroke="rgba(255,255,255,0.15)" strokeDasharray="4 4" />
-          <Tooltip content={<ChartTooltip game={game} />} cursor={{ stroke: 'rgba(255,255,255,0.2)' }} />
+          <ReferenceLine y={50} stroke={refStroke} strokeDasharray="4 4" />
+          <Tooltip content={<ChartTooltip game={game} light={light} />} cursor={{ stroke: cursorStroke }} />
           <Area
             type="monotone"
             dataKey="home"
-            stroke={LINE_COLOR}
+            stroke={lineColor}
             strokeWidth={2}
             fill="url(#wpFill)"
             isAnimationActive={false}

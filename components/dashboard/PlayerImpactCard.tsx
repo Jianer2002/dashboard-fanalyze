@@ -94,7 +94,7 @@ export default function PlayerImpactCard({ game, players, badge }: PlayerImpactC
               <span className="text-center text-xs font-bold tabular-nums text-white/30">{i + 1}</span>
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ring-1 ring-white/10"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-[#fff] ring-1 ring-white/10"
                   style={{ backgroundColor: team.primaryColor }}
                 >
                   {initials(player.name)}
